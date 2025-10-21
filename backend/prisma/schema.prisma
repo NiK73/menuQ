@@ -1,0 +1,186 @@
+// Prisma schema for multi-tenant QR menu system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tenant model - represents each restaurant
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  subdomain   String   @unique
+  email       String?
+  phone       String?
+  address     String?
+  description String?
+  logo        String?
+  theme       Json?    // Store theme configuration as JSON
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isActive    Boolean  @default(true)
+  
+  // Relations
+  users          User[]
+  tables         Table[]
+  menuCategories MenuCategory[]
+  orders         Order[]
+  
+  @@index([subdomain])
+  @@map("tenants")
+}
+
+// User model - for tenant admins/staff and super admins
+model User {
+  id        String   @id @default(uuid())
+  tenantId  String?  // Optional for super admins
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(STAFF)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@index([tenantId])
+  @@index([email])
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  STAFF
+  SUPER_ADMIN
+}
+
+// Table model - represents physical tables in restaurant
+model Table {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String?  // Display name (e.g., "Table 1") - optional, defaults to tableNumber
+  tableNumber String   // Unique number/identifier
+  capacity    Int?     // Number of seats
+  location    String?  // Location description (e.g., "Ground Floor")
+  qrCodeUrl   String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  orders Order[]
+  
+  @@unique([tenantId, tableNumber])
+  @@index([tenantId])
+  @@map("tables")
+}
+
+// MenuCategory model - main categories (Starters, Main Course, etc.)
+model MenuCategory {
+  id          String    @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  position    Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Relations
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items     MenuItem[]
+  
+  @@index([tenantId])
+  @@index([tenantId, position])
+  @@map("menu_categories")
+}
+
+// MenuItem model - individual menu items
+model MenuItem {
+  id           String   @id @default(uuid())
+  categoryId   String
+  name         String
+  description  String?
+  price        Decimal  @db.Decimal(10, 2)
+  image        String?
+  tags         Json?    // Array of tags: ["VEG", "SPICY", "CHEF_SPECIAL"]
+  isVegetarian Boolean  @default(false)
+  position     Int      @default(0)
+  isAvailable  Boolean  @default(true)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  // Relations
+  category   MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+  
+  @@index([categoryId])
+  @@index([categoryId, position])
+  @@map("menu_items")
+}
+
+// Order model - customer orders
+model Order {
+  id            String      @id @default(uuid())
+  tenantId      String
+  tableId       String
+  orderNumber   String
+  status        OrderStatus @default(PENDING)
+  totalAmount   Decimal     @db.Decimal(10, 2)
+  notes         String?
+  paymentStatus PaymentStatus @default(UNPAID)
+  paymentMethod String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  // Relations
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  table      Table       @relation(fields: [tableId], references: [id])
+  orderItems OrderItem[]
+  
+  @@unique([tenantId, orderNumber])
+  @@index([tenantId])
+  @@index([tableId])
+  @@index([status])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+// OrderItem model - items in an order
+model OrderItem {
+  id         String   @id @default(uuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  price      Decimal  @db.Decimal(10, 2)
+  notes      String?
+  createdAt  DateTime @default(now())
+  
+  // Relations
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+  
+  @@index([orderId])
+  @@map("order_items")
+}
+

@@ -1,0 +1,671 @@
+{
+  "info": {
+    "name": "QR Menu System API",
+    "description": "Complete API collection for onboarding new cafes and managing the QR Menu System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Onboarding",
+      "item": [
+        {
+          "name": "Create Tenant (Cafe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Blue Cafe\",\n  \"subdomain\": \"bluecafe\",\n  \"email\": \"owner@bluecafe.com\",\n  \"phone\": \"+1234567890\",\n  \"address\": \"123 Main Street, City\",\n  \"description\": \"A cozy cafe with great coffee\",\n  \"theme\": {\n    \"primaryColor\": \"#2563eb\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants",
+              "host": ["{{base_url}}"],
+              "path": ["tenants"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Admin User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bluecafe_admin\",\n  \"email\": \"admin@bluecafe.com\",\n  \"password\": \"SecurePassword123!\",\n  \"tenantId\": \"{{tenantId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Get Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('auth_token', response.token);",
+                  "    console.log('Token saved:', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bluecafe_admin\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Menu Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category - Hot Beverages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('categoryId', response.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hot Beverages\",\n  \"description\": \"Coffee, Tea, and Hot Drinks\",\n  \"displayOrder\": 1,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category - Cold Beverages",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cold Beverages\",\n  \"description\": \"Iced drinks and smoothies\",\n  \"displayOrder\": 2,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category - Snacks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Snacks\",\n  \"description\": \"Light bites and appetizers\",\n  \"displayOrder\": 3,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hot Drinks\",\n  \"description\": \"Updated description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories/{{categoryId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/categories/{{categoryId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Menu Items",
+      "item": [
+        {
+          "name": "Get All Menu Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Item - Cappuccino",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Cappuccino\",\n  \"description\": \"Rich espresso with steamed milk and foam\",\n  \"price\": 4.50,\n  \"image\": \"https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400\",\n  \"isAvailable\": true,\n  \"isVegetarian\": true,\n  \"tags\": [\"hot\", \"coffee\", \"popular\"],\n  \"preparationTime\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/items",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "items"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Item - Latte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Latte\",\n  \"description\": \"Smooth espresso with steamed milk\",\n  \"price\": 4.00,\n  \"image\": \"https://images.unsplash.com/photo-1561047029-3000c68339ca?w=400\",\n  \"isAvailable\": true,\n  \"isVegetarian\": true,\n  \"isCustomizable\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/items",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "items"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Item - Club Sandwich",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Club Sandwich\",\n  \"description\": \"Triple-decker sandwich with chicken, bacon, lettuce, and tomato\",\n  \"price\": 8.50,\n  \"image\": \"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400\",\n  \"isAvailable\": true,\n  \"isVegetarian\": false,\n  \"tags\": [\"sandwich\", \"lunch\", \"popular\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/items",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "items"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Menu Item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 5.00,\n  \"isAvailable\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/items/{{itemId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "items", "{{itemId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Menu Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/menu/items/{{itemId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "menu", "items", "{{itemId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Tables & QR Codes",
+      "item": [
+        {
+          "name": "Get All Tables",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/tables",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "tables"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('tableId', response.id);",
+                  "    console.log('Table created:', response.id);",
+                  "    console.log('Customer URL:', `http://localhost:3000/restaurant/${pm.environment.get('tenantId')}/${response.id}`);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Table 1\",\n  \"capacity\": 4,\n  \"location\": \"Ground Floor - Window Side\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/tables",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "tables"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Table",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Table 1A\",\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/tables/{{tableId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "tables", "{{tableId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Table",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/tables/{{tableId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "tables", "{{tableId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Orders",
+      "item": [
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Order (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": \"{{tableId}}\",\n  \"items\": [\n    {\n      \"menuItemId\": \"{{itemId}}\",\n      \"quantity\": 2,\n      \"notes\": \"No sugar\"\n    }\n  ],\n  \"notes\": \"Please bring water\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/orders/{{orderId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "orders", "{{orderId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"preparing\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}/orders/{{orderId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}", "orders", "{{orderId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Tenant Management",
+      "item": [
+        {
+          "name": "Get Tenant by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Tenant",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Blue Cafe & Bistro\",\n  \"description\": \"Updated description\",\n  \"logo\": \"https://example.com/new-logo.png\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tenants/{{tenantId}}",
+              "host": ["{{base_url}}"],
+              "path": ["tenants", "{{tenantId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "tenantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tableId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+
