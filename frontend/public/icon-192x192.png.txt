@@ -1,0 +1,4 @@
+This is a placeholder. To add real icons:
+1. Generate PWA icons using https://realfavicongenerator.net/
+2. Or create 192x192 and 512x512 PNG images
+3. Replace this file with actual icon-192x192.png
