@@ -4,6 +4,10 @@ export interface Tenant {
   id: string;
   name: string;
   subdomain: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  description?: string;
   logo?: string;
   theme?: {
     primaryColor: string;
@@ -23,9 +27,7 @@ class TenantService {
   }
 
   async getCurrentTenant(tenantId: string) {
-    const response = await api.get<Tenant>('/tenants/current', {
-      headers: { 'x-tenant-id': tenantId },
-    });
+    const response = await api.get<Tenant>(`/tenants/${tenantId}`);
     return response.data;
   }
 

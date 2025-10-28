@@ -80,31 +80,31 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen theme-bg">
       <PageHeader title="Checkout" onBack={() => router.back()} />
 
       <main className="max-w-3xl mx-auto px-6 py-6">
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Order Summary</h2>
+        <div className="theme-card-bg rounded-lg shadow-sm p-6 mb-6">
+          <h2 className="text-lg font-bold theme-text-heading mb-4">Order Summary</h2>
           <div className="space-y-4">
             {items.map((item) => (
               <div
                 key={item.menuItemId}
-                className="py-3 border-b border-gray-200 last:border-b-0"
+                className="py-3 theme-divider border-b last:border-b-0"
               >
                 <div className="flex justify-between items-start mb-1">
-                  <h3 className="font-semibold text-gray-900 text-base flex-1 pr-4">
+                  <h3 className="font-semibold theme-text-primary text-base flex-1 pr-4">
                     {item.name}
                   </h3>
-                  <span className="font-semibold text-gray-900 text-base">
+                  <span className="font-semibold theme-text-price text-base">
                     ₹{item.price * item.quantity}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm theme-text-secondary">
                   ₹{item.price} × {item.quantity}
                 </p>
                 {item.notes && (
-                  <p className="text-xs text-gray-500 italic mt-1">
+                  <p className="text-xs theme-text-secondary italic mt-1">
                     Note: {item.notes}
                   </p>
                 )}
@@ -112,31 +112,35 @@ export default function CheckoutPage() {
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-gray-300">
+          <div className="mt-6 pt-4 theme-divider border-t">
             <div className="flex justify-between items-center">
-              <span className="text-xl font-bold text-gray-900">Total</span>
-              <span className="text-2xl font-bold text-orange-500">
+              <span className="text-xl font-bold theme-text-heading">Total</span>
+              <span className="text-2xl font-bold theme-text-price">
                 ₹{getTotalAmount()}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Additional Notes</h2>
+        <div className="theme-card-bg rounded-lg shadow-sm p-6 mb-6">
+          <h2 className="text-lg font-bold theme-text-heading mb-4">Additional Notes</h2>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Any special requests? (optional)"
             rows={4}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none text-gray-900"
+            className="w-full px-4 py-3 theme-border border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent resize-none theme-text-primary theme-card-bg"
+            style={{ 
+              '--tw-ring-color': 'var(--theme-primaryColor)',
+              '--tw-ring-opacity': '0.5'
+            } as React.CSSProperties}
           />
         </div>
 
         <button
           onClick={handlePlaceOrder}
           disabled={isSubmitting}
-          className="w-full py-4 bg-orange-500 text-white rounded-lg font-semibold text-base hover:bg-orange-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center shadow-sm"
+          className="w-full py-4 rounded-lg font-semibold text-base hover:opacity-90 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center shadow-sm theme-button"
         >
           {isSubmitting ? (
             <>
@@ -148,7 +152,7 @@ export default function CheckoutPage() {
           )}
         </button>
 
-        <p className="text-xs text-gray-500 text-center mt-4">
+        <p className="text-xs theme-text-secondary text-center mt-4">
           By placing this order, you agree to our terms and conditions
         </p>
       </main>

@@ -4,8 +4,8 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  tenantId: string;
-  role: string;
+  tenantId: string | null;
+  role: 'SUPER_ADMIN' | 'TENANT_ADMIN' | 'TENANT_MANAGER' | 'TENANT_STAFF';
   tenant?: Tenant;
 }
 
@@ -51,6 +51,14 @@ class AuthService {
 
   async updatePassword(currentPassword: string, newPassword: string) {
     const response = await api.put('/auth/password', {
+      currentPassword,
+      newPassword,
+    });
+    return response.data;
+  }
+
+  async updatePasswordSuperAdmin(currentPassword: string, newPassword: string) {
+    const response = await api.put('/auth/super-admin/password', {
       currentPassword,
       newPassword,
     });

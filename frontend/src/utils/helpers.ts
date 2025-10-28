@@ -75,9 +75,88 @@ export function applyTheme(theme: any) {
   if (typeof window === 'undefined') return;
 
   const root = document.documentElement;
-  root.style.setProperty('--color-primary', theme.primaryColor || '#1e40af');
-  root.style.setProperty('--color-secondary', theme.secondaryColor || '#3b82f6');
-  root.style.setProperty('--color-background', theme.backgroundColor || '#ffffff');
-  root.style.setProperty('--color-text', theme.textColor || '#1f2937');
+  
+  // Handle both old and new theme structure
+  if (theme.colors) {
+    // New comprehensive theme structure
+    const colors = theme.colors;
+    
+    // Background colors
+    root.style.setProperty('--theme-backgroundColor', colors.backgroundColor || '#f9fafb');
+    root.style.setProperty('--theme-cardBackgroundColor', colors.cardBackgroundColor || '#ffffff');
+    root.style.setProperty('--theme-headerBackgroundColor', colors.headerBackgroundColor || '#ffffff');
+    
+    // Text colors
+    root.style.setProperty('--theme-primaryTextColor', colors.primaryTextColor || '#111827');
+    root.style.setProperty('--theme-secondaryTextColor', colors.secondaryTextColor || '#6b7280');
+    root.style.setProperty('--theme-headingTextColor', colors.headingTextColor || '#1f2937');
+    root.style.setProperty('--theme-categoryTextColor', colors.categoryTextColor || '#374151');
+    root.style.setProperty('--theme-priceTextColor', colors.priceTextColor || '#059669');
+    
+    // Accent colors
+    root.style.setProperty('--theme-primaryColor', colors.primaryColor || '#f97316');
+    root.style.setProperty('--theme-secondaryColor', colors.secondaryColor || '#ea580c');
+    root.style.setProperty('--theme-buttonColor', colors.buttonColor || '#f97316');
+    root.style.setProperty('--theme-buttonTextColor', colors.buttonTextColor || '#ffffff');
+    
+    // Border colors
+    root.style.setProperty('--theme-borderColor', colors.borderColor || '#e5e7eb');
+    root.style.setProperty('--theme-dividerColor', colors.dividerColor || '#d1d5db');
+    
+    // Legacy support
+    root.style.setProperty('--color-primary', colors.primaryColor || '#f97316');
+    root.style.setProperty('--color-secondary', colors.secondaryColor || '#ea580c');
+    root.style.setProperty('--color-background', colors.backgroundColor || '#f9fafb');
+    root.style.setProperty('--color-text', colors.primaryTextColor || '#111827');
+  } else {
+    // Legacy theme structure
+    root.style.setProperty('--color-primary', theme.primaryColor || '#f97316');
+    root.style.setProperty('--color-secondary', theme.secondaryColor || '#ea580c');
+    root.style.setProperty('--color-background', theme.backgroundColor || '#f9fafb');
+    root.style.setProperty('--color-text', theme.textColor || '#111827');
+    
+    // Set default values for new theme variables
+    root.style.setProperty('--theme-backgroundColor', theme.backgroundColor || '#f9fafb');
+    root.style.setProperty('--theme-cardBackgroundColor', '#ffffff');
+    root.style.setProperty('--theme-headerBackgroundColor', '#ffffff');
+    root.style.setProperty('--theme-primaryTextColor', theme.textColor || '#111827');
+    root.style.setProperty('--theme-secondaryTextColor', '#6b7280');
+    root.style.setProperty('--theme-headingTextColor', '#1f2937');
+    root.style.setProperty('--theme-categoryTextColor', '#374151');
+    root.style.setProperty('--theme-priceTextColor', '#059669');
+    root.style.setProperty('--theme-primaryColor', theme.primaryColor || '#f97316');
+    root.style.setProperty('--theme-secondaryColor', theme.secondaryColor || '#ea580c');
+    root.style.setProperty('--theme-buttonColor', theme.primaryColor || '#f97316');
+    root.style.setProperty('--theme-buttonTextColor', '#ffffff');
+    root.style.setProperty('--theme-borderColor', '#e5e7eb');
+    root.style.setProperty('--theme-dividerColor', '#d1d5db');
+  }
+}
+
+/**
+ * Get current theme colors from CSS variables
+ */
+export function getCurrentTheme() {
+  if (typeof window === 'undefined') return null;
+
+  const root = document.documentElement;
+  const computedStyle = getComputedStyle(root);
+  
+  return {
+    backgroundColor: computedStyle.getPropertyValue('--theme-backgroundColor').trim(),
+    cardBackgroundColor: computedStyle.getPropertyValue('--theme-cardBackgroundColor').trim(),
+    headerBackgroundColor: computedStyle.getPropertyValue('--theme-headerBackgroundColor').trim(),
+    primaryTextColor: computedStyle.getPropertyValue('--theme-primaryTextColor').trim(),
+    secondaryTextColor: computedStyle.getPropertyValue('--theme-secondaryTextColor').trim(),
+    headingTextColor: computedStyle.getPropertyValue('--theme-headingTextColor').trim(),
+    categoryTextColor: computedStyle.getPropertyValue('--theme-categoryTextColor').trim(),
+    priceTextColor: computedStyle.getPropertyValue('--theme-priceTextColor').trim(),
+    primaryColor: computedStyle.getPropertyValue('--theme-primaryColor').trim(),
+    secondaryColor: computedStyle.getPropertyValue('--theme-secondaryColor').trim(),
+    buttonColor: computedStyle.getPropertyValue('--theme-buttonColor').trim(),
+    buttonTextColor: computedStyle.getPropertyValue('--theme-buttonTextColor').trim(),
+    borderColor: computedStyle.getPropertyValue('--theme-borderColor').trim(),
+    dividerColor: computedStyle.getPropertyValue('--theme-dividerColor').trim(),
+  };
 }
 

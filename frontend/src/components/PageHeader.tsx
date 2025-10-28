@@ -18,7 +18,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <header
-      className={`bg-white shadow-sm border-b border-gray-200 ${
+      className={`theme-header-bg shadow-sm theme-border border-b ${
         sticky ? 'sticky top-0 z-30' : ''
       }`}
     >
@@ -26,13 +26,13 @@ export default function PageHeader({
         {onBack && (
           <button
             onClick={onBack}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
+            className="p-2 hover:opacity-80 rounded-lg transition-colors flex-shrink-0"
             aria-label="Go back"
           >
-            <ArrowLeft className="w-6 h-6 text-gray-900" />
+            <ArrowLeft className="w-6 h-6 theme-text-primary" />
           </button>
         )}
-        <h1 className="text-xl font-bold text-gray-900 flex-1">{title}</h1>
+        <h1 className="text-xl font-bold theme-text-heading flex-1">{title}</h1>
         {rightAction && <div className="flex-shrink-0">{rightAction}</div>}
       </div>
     </header>

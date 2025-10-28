@@ -4,8 +4,17 @@ const Joi = require('joi');
 // Validation schemas
 const createCategorySchema = Joi.object({
   name: Joi.string().required(),
-  description: Joi.string().optional(),
+  description: Joi.string().allow('').optional(),
+  image: Joi.string().uri().allow('').optional(),
   position: Joi.number().integer().optional(),
+});
+
+const updateCategorySchema = Joi.object({
+  name: Joi.string().optional(),
+  description: Joi.string().allow('').optional(),
+  image: Joi.string().uri().allow('').optional(),
+  position: Joi.number().integer().optional(),
+  isActive: Joi.boolean().optional(),
 });
 
 const createItemSchema = Joi.object({
@@ -70,6 +79,11 @@ class MenuController {
    */
   async updateCategory(req, res, next) {
     try {
+      const { error } = updateCategorySchema.validate(req.body);
+      if (error) {
+        return res.status(400).json({ error: error.details[0].message });
+      }
+
       const { categoryId } = req.params;
       const category = await menuService.updateCategory(categoryId, req.tenant.id, req.body);
       res.json(category);
@@ -86,6 +100,22 @@ class MenuController {
       const { categoryId } = req.params;
       await menuService.deleteCategory(categoryId, req.tenant.id);
       res.json({ message: 'Category deleted successfully' });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Deactivate category
+   */
+  async deactivateCategory(req, res, next) {
+    try {
+      const { categoryId } = req.params;
+      const category = await menuService.deactivateCategory(categoryId, req.tenant.id);
+      res.json({ 
+        message: 'Category deactivated successfully',
+        category 
+      });
     } catch (error) {
       next(error);
     }

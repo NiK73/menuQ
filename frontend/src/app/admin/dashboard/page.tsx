@@ -1,16 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useRealTimeOrders } from '@/hooks/useRealTimeOrders';
 import { api } from '@/lib/api';
 import toast from 'react-hot-toast';
+import ConnectionStatus from '@/components/admin/ConnectionStatus';
+import NotificationSettings from '@/components/admin/NotificationSettings';
+import ThemeCustomizer from '@/components/admin/ThemeCustomizer';
 import AddMenuItemModal from '@/components/admin/AddMenuItemModal';
 import AddTableModal from '@/components/admin/AddTableModal';
 import AddCategoryModal from '@/components/admin/AddCategoryModal';
 import ManageMenuItemsModal from '@/components/admin/ManageMenuItemsModal';
 import ManageTablesModal from '@/components/admin/ManageTablesModal';
 import ManageCategoriesModal from '@/components/admin/ManageCategoriesModal';
+import BannerManager from '@/components/admin/BannerManager';
+import RestaurantSettings from '@/components/admin/RestaurantSettings';
 
 interface DashboardStats {
   pendingOrders: number;
@@ -23,37 +29,41 @@ export default function DashboardPage() {
   const { user, isAuthenticated, isInitialized } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats>({ pendingOrders: 0, menuItems: 0, tables: 0 });
   const [loading, setLoading] = useState(true);
+
+  // Real-time orders hook
+  const { 
+    orders, 
+    isConnected, 
+    refresh: refreshOrders,
+    getPendingOrders 
+  } = useRealTimeOrders({
+    tenantId: user?.tenantId || '',
+    enabled: isAuthenticated && !!user?.tenantId,
+    pollingInterval: 8000, // 8 seconds for dashboard
+    onNewOrder: (order) => {
+      // Play notification sound or show special alert
+      console.log('New order received:', order);
+    },
+    onOrderUpdate: (order) => {
+      console.log('Order updated:', order);
+    },
+  });
   const [showAddItemModal, setShowAddItemModal] = useState(false);
   const [showAddTableModal, setShowAddTableModal] = useState(false);
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
   const [showManageItemsModal, setShowManageItemsModal] = useState(false);
   const [showManageTablesModal, setShowManageTablesModal] = useState(false);
   const [showManageCategoriesModal, setShowManageCategoriesModal] = useState(false);
+  const [showThemeCustomizer, setShowThemeCustomizer] = useState(false);
+  const [showBannerManager, setShowBannerManager] = useState(false);
+  const [showRestaurantSettings, setShowRestaurantSettings] = useState(false);
 
-  useEffect(() => {
-    // Wait for auth to initialize before checking authentication
-    if (!isInitialized) return;
-    
-    if (!isAuthenticated) {
-      router.push('/login');
-    } else {
-      fetchStats();
-    }
-  }, [isAuthenticated, isInitialized, router]);
-
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     if (!user?.tenantId) return;
     
     try {
       setLoading(true);
       
-      // Fetch orders
-      const ordersRes = await api.get(`/tenants/${user.tenantId}/orders`);
-      const ordersData = Array.isArray(ordersRes.data) ? ordersRes.data : ordersRes.data.orders || [];
-      const pendingOrders = ordersData.filter((order: any) => 
-        order.status === 'PENDING' || order.status === 'PREPARING' || order.status === 'READY'
-      ).length;
-
       // Fetch menu items
       const menuRes = await api.get(`/tenants/${user.tenantId}/menu/categories?includeItems=true`);
       const menuItems = menuRes.data.reduce((total: number, category: any) => 
@@ -64,6 +74,9 @@ export default function DashboardPage() {
       const tablesRes = await api.get(`/tenants/${user.tenantId}/tables`);
       const tables = tablesRes.data.length;
 
+      // Get pending orders from real-time hook
+      const pendingOrders = getPendingOrders().length;
+
       setStats({ pendingOrders, menuItems, tables });
     } catch (error: any) {
       console.error('Error fetching stats:', error);
@@ -71,7 +84,26 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.tenantId, getPendingOrders]);
+
+  useEffect(() => {
+    // Wait for auth to initialize before checking authentication
+    if (!isInitialized) return;
+    
+    if (!isAuthenticated) {
+      router.push('/login');
+    } else {
+      fetchStats();
+    }
+  }, [isAuthenticated, isInitialized, router, fetchStats]);
+
+  // Update stats when orders change
+  useEffect(() => {
+    if (orders.length > 0) {
+      const pendingOrders = getPendingOrders().length;
+      setStats(prev => ({ ...prev, pendingOrders }));
+    }
+  }, [orders, getPendingOrders]);
 
   const handleItemAdded = () => {
     setShowAddItemModal(false);
@@ -105,22 +137,31 @@ export default function DashboardPage() {
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Dashboard</h1>
               <p className="text-sm text-gray-600 mt-1">
                 Welcome back, {user?.name}!
               </p>
             </div>
-            <button
-              onClick={() => {
-                useAuthStore.getState().clearUser();
-                router.push('/login');
-              }}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              Logout
-            </button>
+            <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
+              <div className="hidden sm:block">
+                <NotificationSettings />
+              </div>
+              <ConnectionStatus 
+                isConnected={isConnected} 
+                onRefresh={refreshOrders}
+              />
+              <button
+                onClick={() => {
+                  useAuthStore.getState().clearUser();
+                  router.push('/login');
+                }}
+                className="px-3 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -200,52 +241,52 @@ export default function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="bg-white rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200">
+          <div className="px-4 sm:px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
           </div>
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-4">
               {/* Add Actions */}
               <div>
                 <h3 className="text-sm font-medium text-gray-500 mb-3">Add New</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <button 
                     onClick={() => setShowAddCategoryModal(true)}
-                    className="flex flex-col items-center p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
                   >
-                    <svg className="h-10 w-10 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-gray-400 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                     </svg>
-                    <span className="text-base font-medium text-gray-700">Add Category</span>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Add Category</span>
                   </button>
 
                   <button 
                     onClick={() => setShowAddItemModal(true)}
-                    className="flex flex-col items-center p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
                   >
-                    <svg className="h-10 w-10 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-gray-400 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    <span className="text-base font-medium text-gray-700">Add Menu Item</span>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Add Menu Item</span>
                   </button>
 
                   <button 
                     onClick={() => setShowAddTableModal(true)}
-                    className="flex flex-col items-center p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
                   >
-                    <svg className="h-10 w-10 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-gray-400 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    <span className="text-base font-medium text-gray-700">Add Table</span>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Add Table</span>
                   </button>
 
                   <button 
                     onClick={() => router.push('/admin/orders')}
-                    className="flex flex-col items-center p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition-colors"
                   >
-                    <svg className="h-10 w-10 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-gray-400 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
-                    <span className="text-base font-medium text-gray-700">View Orders</span>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">View Orders</span>
                   </button>
                 </div>
               </div>
@@ -253,15 +294,45 @@ export default function DashboardPage() {
               {/* Manage Actions */}
               <div>
                 <h3 className="text-sm font-medium text-gray-500 mb-3">Manage & Organize</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <button 
                     onClick={() => setShowManageCategoriesModal(true)}
-                    className="flex flex-col items-center p-6 border-2 border-solid border-blue-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors bg-blue-50/50"
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-solid border-blue-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors bg-blue-50/50"
                   >
-                    <svg className="h-10 w-10 text-blue-500 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-blue-500 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
-                    <span className="text-base font-medium text-gray-700">Reorder Categories</span>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Reorder Categories</span>
+                  </button>
+                  
+                  <button 
+                    onClick={() => setShowThemeCustomizer(true)}
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-solid border-purple-300 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors bg-purple-50/50"
+                  >
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-purple-500 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z" />
+                    </svg>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Customize Theme</span>
+                  </button>
+                  
+                  <button 
+                    onClick={() => setShowBannerManager(true)}
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-solid border-green-300 rounded-lg hover:border-green-500 hover:bg-green-50 transition-colors bg-green-50/50"
+                  >
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-green-500 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Manage Banners</span>
+                  </button>
+                  
+                  <button 
+                    onClick={() => setShowRestaurantSettings(true)}
+                    className="flex flex-col items-center p-4 sm:p-6 border-2 border-solid border-indigo-300 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition-colors bg-indigo-50/50"
+                  >
+                    <svg className="h-8 sm:h-10 w-8 sm:w-10 text-indigo-500 mb-2 sm:mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span className="text-sm sm:text-base font-medium text-gray-700 text-center">Restaurant Settings</span>
                   </button>
                 </div>
               </div>
@@ -311,7 +382,23 @@ export default function DashboardPage() {
             onUpdate={fetchStats}
             tenantId={user?.tenantId || ''}
           />
+
+          <ThemeCustomizer 
+            isOpen={showThemeCustomizer}
+            onClose={() => setShowThemeCustomizer(false)}
+          />
+
+          <BannerManager 
+            isOpen={showBannerManager}
+            onClose={() => setShowBannerManager(false)}
+            tenantId={user?.tenantId || ''}
+          />
+
+          <RestaurantSettings 
+            isOpen={showRestaurantSettings}
+            onClose={() => setShowRestaurantSettings(false)}
+            tenantId={user?.tenantId || ''}
+          />
         </div>
       );
     }
-

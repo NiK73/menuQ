@@ -1,5 +1,6 @@
 const prisma = require('../config/database');
 const { generateOrderNumber } = require('../utils/helpers');
+const sseController = require('../controllers/sseController');
 
 class OrderService {
   /**
@@ -55,6 +56,9 @@ class OrderService {
         table: true,
       },
     });
+
+    // Broadcast new order via SSE
+    sseController.broadcastNewOrder(tenantId, order);
 
     return order;
   }
@@ -147,8 +151,12 @@ class OrderService {
             menuItem: true,
           },
         },
+        table: true,
       },
     });
+
+    // Broadcast order update via SSE
+    sseController.broadcastOrderUpdate(order.tenantId, order);
 
     return order;
   }

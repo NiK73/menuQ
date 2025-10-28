@@ -6,10 +6,15 @@ const tenantRoutes = require('./tenantRoutes');
 const menuRoutes = require('./menuRoutes');
 const tableRoutes = require('./tableRoutes');
 const orderRoutes = require('./orderRoutes');
+const superAdminRoutes = require('./superAdminRoutes');
 
 // Mount routes
 router.use('/auth', authRoutes);
 router.use('/tenants', tenantRoutes);
+
+// Super Admin routes (mounted at root level)
+console.log('Loading Super Admin routes...');
+router.use('/', superAdminRoutes);
 
 // Nest menu, tables, and orders under /tenants/:tenantId
 router.use('/tenants/:tenantId/menu', menuRoutes);

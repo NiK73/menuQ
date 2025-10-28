@@ -129,7 +129,7 @@ export default function ManageMenuItemsModal({ isOpen, onClose, onUpdate, tenant
 
   const handleSaveEdit = async (itemId: string) => {
     if (!editFormData.name || !editFormData.price) {
-      toast.error('Name and price are required');
+      toast.error('Name, price, and food type are required');
       return;
     }
 
@@ -225,13 +225,18 @@ export default function ManageMenuItemsModal({ isOpen, onClose, onUpdate, tenant
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">
-                            Name *
+                            Name * ({editFormData.name.length}/50)
                           </label>
                           <input
                             type="text"
                             value={editFormData.name}
-                            onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                            onChange={(e) => {
+                              if (e.target.value.length <= 50) {
+                                setEditFormData({ ...editFormData, name: e.target.value });
+                              }
+                            }}
                             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            maxLength={50}
                           />
                         </div>
                         <div>
@@ -249,13 +254,18 @@ export default function ManageMenuItemsModal({ isOpen, onClose, onUpdate, tenant
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Description
+                          Description ({editFormData.description.length}/200)
                         </label>
                         <textarea
                           value={editFormData.description}
-                          onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
+                          onChange={(e) => {
+                            if (e.target.value.length <= 200) {
+                              setEditFormData({ ...editFormData, description: e.target.value });
+                            }
+                          }}
                           rows={2}
                           className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
+                          maxLength={200}
                         />
                       </div>
                       <div>
@@ -269,25 +279,54 @@ export default function ManageMenuItemsModal({ isOpen, onClose, onUpdate, tenant
                           className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                         />
                       </div>
-                      <div className="flex gap-4">
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={editFormData.isVegetarian}
-                            onChange={(e) => setEditFormData({ ...editFormData, isVegetarian: e.target.checked })}
-                            className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
-                          />
-                          <span className="ml-2 text-sm text-gray-700">Vegetarian</span>
-                        </label>
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={editFormData.isAvailable}
-                            onChange={(e) => setEditFormData({ ...editFormData, isAvailable: e.target.checked })}
-                            className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
-                          />
-                          <span className="ml-2 text-sm text-gray-700">Available</span>
-                        </label>
+                      <div className="space-y-3">
+                        {/* Food Type */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-700 mb-2">
+                            Food Type *
+                          </label>
+                          <div className="flex gap-4">
+                            <label className="flex items-center cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`foodType-${item.id}`}
+                                checked={editFormData.isVegetarian === true}
+                                onChange={() => setEditFormData({ ...editFormData, isVegetarian: true })}
+                                className="w-4 h-4 text-green-500 border-gray-300 focus:ring-green-500"
+                              />
+                              <span className="ml-2 text-sm text-gray-700 flex items-center gap-1">
+                                <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                                Vegetarian
+                              </span>
+                            </label>
+                            <label className="flex items-center cursor-pointer">
+                              <input
+                                type="radio"
+                                name={`foodType-${item.id}`}
+                                checked={editFormData.isVegetarian === false}
+                                onChange={() => setEditFormData({ ...editFormData, isVegetarian: false })}
+                                className="w-4 h-4 text-red-500 border-gray-300 focus:ring-red-500"
+                              />
+                              <span className="ml-2 text-sm text-gray-700 flex items-center gap-1">
+                                <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                                Non-Vegetarian
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+                        
+                        {/* Availability */}
+                        <div>
+                          <label className="flex items-center">
+                            <input
+                              type="checkbox"
+                              checked={editFormData.isAvailable}
+                              onChange={(e) => setEditFormData({ ...editFormData, isAvailable: e.target.checked })}
+                              className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                            />
+                            <span className="ml-2 text-sm text-gray-700">Available for ordering</span>
+                          </label>
+                        </div>
                       </div>
                       <div className="flex gap-2 pt-2">
                         <button
@@ -313,11 +352,16 @@ export default function ManageMenuItemsModal({ isOpen, onClose, onUpdate, tenant
                           <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">
                             {item.category.name}
                           </span>
-                          {item.isVegetarian && (
-                            <span className="text-xs px-2 py-0.5 bg-green-100 text-green-700 rounded">
-                              Veg
-                            </span>
-                          )}
+                          <span className={`text-xs px-2 py-0.5 rounded flex items-center gap-1 ${
+                            item.isVegetarian 
+                              ? 'bg-green-100 text-green-700' 
+                              : 'bg-red-100 text-red-700'
+                          }`}>
+                            <span className={`w-2 h-2 rounded-full ${
+                              item.isVegetarian ? 'bg-green-500' : 'bg-red-500'
+                            }`}></span>
+                            {item.isVegetarian ? 'Vegetarian' : 'Non-Vegetarian'}
+                          </span>
                           {!item.isAvailable && (
                             <span className="text-xs px-2 py-0.5 bg-red-100 text-red-700 rounded">
                               Unavailable

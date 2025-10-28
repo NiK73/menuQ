@@ -72,15 +72,28 @@ export default function AddTableModal({ isOpen, onClose, onSuccess, tenantId }: 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Table Name <span className="text-red-500">*</span>
+              <span className="text-xs text-gray-500 ml-2">
+                ({formData.name.length}/20)
+              </span>
             </label>
             <input
               type="text"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) => {
+                if (e.target.value.length <= 20) {
+                  setFormData({ ...formData, name: e.target.value });
+                }
+              }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               placeholder="e.g., Table 1"
+              maxLength={20}
               required
             />
+            {formData.name.length >= 18 && (
+              <p className="text-xs text-amber-600 mt-1">
+                {20 - formData.name.length} characters remaining
+              </p>
+            )}
           </div>
 
           {/* Capacity */}
@@ -102,14 +115,27 @@ export default function AddTableModal({ isOpen, onClose, onSuccess, tenantId }: 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Location (optional)
+              <span className="text-xs text-gray-500 ml-2">
+                ({formData.location.length}/50)
+              </span>
             </label>
             <input
               type="text"
               value={formData.location}
-              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+              onChange={(e) => {
+                if (e.target.value.length <= 50) {
+                  setFormData({ ...formData, location: e.target.value });
+                }
+              }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               placeholder="e.g., Ground Floor"
+              maxLength={50}
             />
+            {formData.location.length >= 45 && (
+              <p className="text-xs text-amber-600 mt-1">
+                {50 - formData.location.length} characters remaining
+              </p>
+            )}
           </div>
 
           {/* Actions */}

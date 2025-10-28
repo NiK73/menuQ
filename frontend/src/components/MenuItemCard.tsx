@@ -52,7 +52,7 @@ export default function MenuItemCard({
       : item.description;
 
   return (
-    <div className={`bg-white border-b border-gray-200 py-4 ${isCompact ? 'last:border-b-0' : ''}`}>
+    <div className={`theme-card-bg theme-divider border-b py-4 ${isCompact ? 'last:border-b-0' : ''}`}>
       <div className={`flex ${isCompact ? 'gap-3' : 'gap-4'}`}>
         {/* Item Image - Only show if image exists */}
         {item.image && (
@@ -102,21 +102,22 @@ export default function MenuItemCard({
             </div>
           )}
           {/* Title */}
-          <h3 className={`font-semibold text-gray-900 leading-tight ${isCompact ? 'text-base mb-1' : 'text-base mb-2'}`}>
+          <h3 className={`font-semibold theme-text-primary leading-tight ${isCompact ? 'text-base mb-1' : 'text-base mb-2'}`}>
             {item.name}
           </h3>
 
           {/* Price */}
-          <p className={`text-gray-900 font-medium ${isCompact ? 'mb-2' : 'mb-2'}`}>₹{item.price}</p>
+          <p className={`theme-text-price font-medium ${isCompact ? 'mb-2' : 'mb-2'}`}>₹{item.price}</p>
 
           {/* Description */}
           <div className="mb-2">
-            <p className={`${descriptionColor} text-sm leading-relaxed`}>
+            <p className="theme-text-secondary text-sm leading-relaxed">
               {showFullDescription ? item.description : truncatedDescription}
               {item.description.length > truncateLength && (
                 <button
                   onClick={() => setShowFullDescription(!showFullDescription)}
-                  className={`${moreTextColor} font-medium ml-1 inline-block`}
+                  className="text-orange-500 font-medium ml-1 inline-block hover:text-orange-600"
+                  style={{ color: 'var(--theme-primaryColor)' }}
                 >
                   {showFullDescription ? 'Less' : moreText}
                 </button>
@@ -136,14 +137,26 @@ export default function MenuItemCard({
           {/* Add Button and Customizable */}
           <div className="flex justify-between items-center">
             {item.isCustomizable && (
-              <span className="text-gray-400 text-xs">customizable</span>
+              <span className="theme-text-secondary text-xs">customizable</span>
             )}
             
             {currentQuantity === 0 ? (
               // ADD Button
               <button
                 onClick={() => onAdd(item)}
-                className="ml-auto px-6 py-1.5 text-orange-500 font-semibold text-sm hover:bg-orange-50 rounded-md transition-colors"
+                className="ml-auto px-6 py-1.5 font-semibold text-sm rounded-md transition-colors hover:opacity-80"
+                style={{ 
+                  color: 'var(--theme-primaryColor)',
+                  backgroundColor: 'transparent'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'var(--theme-primaryColor)';
+                  e.currentTarget.style.color = 'var(--theme-buttonTextColor)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = 'var(--theme-primaryColor)';
+                }}
               >
                 ADD
               </button>

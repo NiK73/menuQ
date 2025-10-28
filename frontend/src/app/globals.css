@@ -2,6 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme CSS Variables */
+:root {
+  /* Default theme colors */
+  --theme-backgroundColor: #f9fafb;
+  --theme-cardBackgroundColor: #ffffff;
+  --theme-headerBackgroundColor: #ffffff;
+  --theme-primaryTextColor: #111827;
+  --theme-secondaryTextColor: #6b7280;
+  --theme-headingTextColor: #1f2937;
+  --theme-categoryTextColor: #374151;
+  --theme-priceTextColor: #059669;
+  --theme-primaryColor: #f97316;
+  --theme-secondaryColor: #ea580c;
+  --theme-buttonColor: #f97316;
+  --theme-buttonTextColor: #ffffff;
+  --theme-borderColor: #e5e7eb;
+  --theme-dividerColor: #d1d5db;
+  
+  /* Legacy support */
+  --color-primary: #f97316;
+  --color-secondary: #ea580c;
+  --color-background: #f9fafb;
+  --color-text: #111827;
+}
+
+/* Theme utility classes */
+.theme-bg {
+  background-color: var(--theme-backgroundColor);
+}
+
+.theme-card-bg {
+  background-color: var(--theme-cardBackgroundColor);
+}
+
+.theme-header-bg {
+  background-color: var(--theme-headerBackgroundColor);
+}
+
+.theme-text-primary {
+  color: var(--theme-primaryTextColor);
+}
+
+.theme-text-secondary {
+  color: var(--theme-secondaryTextColor);
+}
+
+.theme-text-heading {
+  color: var(--theme-headingTextColor);
+}
+
+.theme-text-category {
+  color: var(--theme-categoryTextColor);
+}
+
+.theme-text-price {
+  color: var(--theme-priceTextColor);
+}
+
+.theme-primary {
+  background-color: var(--theme-primaryColor);
+}
+
+.theme-secondary {
+  background-color: var(--theme-secondaryColor);
+}
+
+.theme-button {
+  background-color: var(--theme-buttonColor);
+  color: var(--theme-buttonTextColor);
+}
+
+.theme-border {
+  border-color: var(--theme-borderColor);
+}
+
+.theme-divider {
+  border-color: var(--theme-dividerColor);
+}
+
 :root {
   --color-primary: #1e40af;
   --color-secondary: #3b82f6;

@@ -21,12 +21,12 @@ export default function CategorySection({
   if (items.length === 0) return null;
 
   return (
-    <div className="bg-white mb-4">
+    <div className="theme-card-bg mb-4">
       {/* Category Title */}
-      <div className="text-center py-4 border-b border-gray-200">
-        <h2 className="text-xl font-bold text-gray-900 inline-block relative">
+      <div className="text-center py-4 theme-divider border-b">
+        <h2 className="text-xl font-bold theme-text-category inline-block relative">
           {categoryName}
-          <div className="absolute -bottom-2 left-0 right-0 h-0.5 bg-orange-500" />
+          <div className="absolute -bottom-2 left-0 right-0 h-0.5 theme-primary" />
         </h2>
       </div>
 

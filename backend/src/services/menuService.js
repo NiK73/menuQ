@@ -7,6 +7,15 @@ class MenuService {
   async createCategory(tenantId, data) {
     const { name, description, position } = data;
 
+    // Check category limit (max 15 categories per tenant)
+    const categoryCount = await prisma.menuCategory.count({
+      where: { tenantId }
+    });
+
+    if (categoryCount >= 15) {
+      throw new Error('Maximum 15 categories allowed per restaurant');
+    }
+
     const category = await prisma.menuCategory.create({
       data: {
         tenantId,
@@ -60,9 +69,61 @@ class MenuService {
    * Delete category
    */
   async deleteCategory(categoryId, tenantId) {
-    await prisma.menuCategory.delete({
-      where: { id: categoryId },
+    // First, check if any menu items in this category have been ordered
+    const menuItemsWithOrders = await prisma.menuItem.findMany({
+      where: {
+        categoryId: categoryId,
+        orderItems: {
+          some: {} // Check if there are any order items
+        }
+      },
+      include: {
+        orderItems: {
+          take: 1 // Just need to know if any exist
+        }
+      }
     });
+
+    if (menuItemsWithOrders.length > 0) {
+      throw new Error('Cannot delete category because some menu items have been ordered. To maintain order history, please deactivate the category instead.');
+    }
+
+    // If no orders exist, we can safely delete the category
+    // The menu items will be cascade deleted due to the schema relationship
+    await prisma.menuCategory.delete({
+      where: { 
+        id: categoryId,
+        tenantId: tenantId // Ensure tenant ownership
+      },
+    });
+  }
+
+  /**
+   * Deactivate category (alternative to deletion when items have been ordered)
+   */
+  async deactivateCategory(categoryId, tenantId) {
+    const category = await prisma.menuCategory.update({
+      where: { 
+        id: categoryId,
+        tenantId: tenantId 
+      },
+      data: { 
+        isActive: false 
+      }
+    });
+
+    // Also deactivate all menu items in this category
+    await prisma.menuItem.updateMany({
+      where: { 
+        categoryId: categoryId 
+      },
+      data: { 
+        isActive: false,
+        isAvailable: false 
+      }
+    });
+
+    return category;
   }
 
   /**

@@ -57,10 +57,14 @@ export default function MenuPage() {
   useEffect(() => {
     const fetchMenu = async () => {
       if (!tenantId) return;
-      
+
       try {
         setLoading(true);
-        const response = await api.get(`/tenants/${tenantId}/menu/categories?includeItems=true`);
+        const response = await api.get(`/tenants/${tenantId}/menu/categories?includeItems=true`, {
+          headers: {
+            'x-tenant-id': tenantId, // Override with URL tenant
+          }
+        });
         const categoriesData: Category[] = response.data || [];
         setCategories(categoriesData);
 
@@ -178,12 +182,12 @@ export default function MenuPage() {
       <div className="min-h-screen bg-gray-50">
         <MenuHeader
           onBack={handleBack}
-          onSearch={() => {}}
+          onSearch={() => { }}
           showVegOnly={showVegOnly}
           onVegToggle={setShowVegOnly}
         />
         <EmptyState
-          type="menu"
+          type="restaurant"
           title="No Menu Available"
           description="This restaurant hasn't added any menu items yet."
         />
@@ -192,7 +196,7 @@ export default function MenuPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen theme-bg pb-20">
       {/* Header */}
       <MenuHeader
         onBack={handleBack}
@@ -211,7 +215,7 @@ export default function MenuPage() {
       {/* Menu Items by Category */}
       {filteredItems.length === 0 ? (
         <EmptyState
-          type="items"
+          type="search"
           title="No Items Found"
           description={
             showVegOnly

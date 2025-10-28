@@ -16,18 +16,18 @@ export default function MenuHeader({
   onVegToggle,
 }: MenuHeaderProps) {
   return (
-    <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+    <div className="theme-header-bg theme-border border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
       {/* Back Button */}
       <button
         onClick={onBack}
-        className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors"
+        className="p-2 -ml-2 hover:opacity-80 rounded-full transition-colors"
       >
-        <ArrowLeft className="w-6 h-6 text-gray-900" />
+        <ArrowLeft className="w-6 h-6 theme-text-primary" />
       </button>
 
       {/* Veg Only Toggle */}
       <div className="flex items-center gap-2">
-        <span className="text-sm font-medium text-gray-700">Veg only</span>
+        <span className="text-sm font-medium theme-text-secondary">Veg only</span>
         <button
           onClick={() => onVegToggle(!showVegOnly)}
           className={`relative w-11 h-6 rounded-full transition-colors ${
@@ -45,9 +45,9 @@ export default function MenuHeader({
       {/* Search Button */}
       <button
         onClick={onSearch}
-        className="p-2 -mr-2 hover:bg-gray-100 rounded-full transition-colors"
+        className="p-2 -mr-2 hover:opacity-80 rounded-full transition-colors"
       >
-        <Search className="w-6 h-6 text-orange-500" />
+        <Search className="w-6 h-6" style={{ color: 'var(--theme-primaryColor)' }} />
       </button>
     </div>
   );

@@ -4,15 +4,12 @@ const tenantController = require('../controllers/tenantController');
 const { authenticateToken, requireRole } = require('../middlewares/auth');
 const { extractTenantContext, validateTenantAccess } = require('../middlewares/tenantContext');
 
-// Super admin routes
-router.post('/', authenticateToken, requireRole('SUPER_ADMIN'), tenantController.createTenant.bind(tenantController));
-router.get('/all', authenticateToken, requireRole('SUPER_ADMIN'), tenantController.listTenants.bind(tenantController));
-router.delete('/:tenantId', authenticateToken, requireRole('SUPER_ADMIN'), tenantController.deleteTenant.bind(tenantController));
+// Public tenant routes
+router.get('/:tenantId', extractTenantContext, tenantController.getTenantById.bind(tenantController));
 
-// Tenant admin routes (requires tenant context)
-router.get('/current', extractTenantContext, tenantController.getCurrentTenant.bind(tenantController));
-router.get('/:tenantId', authenticateToken, tenantController.getTenant.bind(tenantController));
-router.put('/current', extractTenantContext, authenticateToken, validateTenantAccess, requireRole('ADMIN'), tenantController.updateTenant.bind(tenantController));
+// Tenant settings routes (admin)
+router.get('/:tenantId/settings', extractTenantContext, authenticateToken, validateTenantAccess, requireRole('ADMIN', 'STAFF'), tenantController.getTenant.bind(tenantController));
+router.put('/:tenantId/settings', extractTenantContext, authenticateToken, validateTenantAccess, requireRole('ADMIN'), tenantController.updateTenant.bind(tenantController));
+router.put('/:tenantId/theme', extractTenantContext, authenticateToken, validateTenantAccess, requireRole('ADMIN', 'STAFF'), tenantController.updateTheme.bind(tenantController));
 
 module.exports = router;
-

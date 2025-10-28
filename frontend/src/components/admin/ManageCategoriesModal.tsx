@@ -16,6 +16,7 @@ interface Category {
   id: string;
   name: string;
   description?: string;
+  image?: string;
   position: number;
   isActive: boolean;
 }
@@ -94,6 +95,7 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
     setEditFormData({
       name: category.name,
       description: category.description,
+      image: category.image,
       isActive: category.isActive,
     });
   };
@@ -111,6 +113,7 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
       await api.put(`/tenants/${tenantId}/menu/categories/${editingCategory.id}`, {
         name: editFormData.name,
         description: editFormData.description,
+        image: editFormData.image,
         isActive: editFormData.isActive,
       });
       toast.success('Category updated successfully!');
@@ -126,7 +129,7 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
   };
 
   const handleDelete = async (categoryId: string) => {
-    if (!window.confirm('Are you sure you want to delete this category? All menu items in this category will also be deleted. This action cannot be undone.')) {
+    if (!window.confirm('Are you sure you want to delete this category? All menu items in this category will also be deleted. This action cannot be undone.\n\nNote: If any items have been ordered, deletion will be prevented to preserve order history. In that case, you can deactivate the category instead.')) {
       return;
     }
 
@@ -138,14 +141,34 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
       onUpdate();
     } catch (error: any) {
       console.error('Error deleting category:', error);
-      toast.error(error.response?.data?.error || 'Failed to delete category');
+      const errorMessage = error.response?.data?.error || 'Failed to delete category';
+      
+      // If deletion failed due to existing orders, offer deactivation as alternative
+      if (errorMessage.includes('have been ordered')) {
+        const shouldDeactivate = window.confirm(
+          `${errorMessage}\n\nWould you like to deactivate this category instead? This will hide it from customers while preserving order history.`
+        );
+        
+        if (shouldDeactivate) {
+          try {
+            await api.patch(`/tenants/${tenantId}/menu/categories/${categoryId}/deactivate`);
+            toast.success('Category deactivated successfully!');
+            fetchCategories();
+            onUpdate();
+          } catch (deactivateError: any) {
+            toast.error(deactivateError.response?.data?.error || 'Failed to deactivate category');
+          }
+        }
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Manage Categories" maxWidth="max-w-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Manage Categories">
       <div className="mb-4 flex justify-between items-center">
         <p className="text-sm text-gray-600">{categories.length} categories total</p>
         {hasChanges && (
@@ -176,22 +199,58 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
               {editingCategory?.id === category.id ? (
                 <div className="flex-1 space-y-2">
                   <div>
-                    <label className="block text-xs font-medium text-gray-500">Name *</label>
+                    <label className="block text-xs font-medium text-gray-500">
+                      Name * ({(editFormData.name || '').length}/30)
+                    </label>
                     <input
                       type="text"
                       value={editFormData.name || ''}
-                      onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                      onChange={(e) => {
+                        if (e.target.value.length <= 30) {
+                          setEditFormData({ ...editFormData, name: e.target.value });
+                        }
+                      }}
                       className="w-full px-2 py-1 border rounded-md text-sm"
+                      maxLength={30}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-500">Description</label>
+                    <label className="block text-xs font-medium text-gray-500">
+                      Description ({(editFormData.description || '').length}/150)
+                    </label>
                     <textarea
                       value={editFormData.description || ''}
-                      onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
+                      onChange={(e) => {
+                        if (e.target.value.length <= 150) {
+                          setEditFormData({ ...editFormData, description: e.target.value });
+                        }
+                      }}
                       rows={2}
                       className="w-full px-2 py-1 border rounded-md text-sm resize-none"
+                      maxLength={150}
                     ></textarea>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500">Image URL</label>
+                    <input
+                      type="url"
+                      value={editFormData.image || ''}
+                      onChange={(e) => setEditFormData({ ...editFormData, image: e.target.value })}
+                      className="w-full px-2 py-1 border rounded-md text-sm"
+                      placeholder="https://example.com/image.jpg"
+                    />
+                    {editFormData.image && (
+                      <div className="mt-1">
+                        <img
+                          src={editFormData.image}
+                          alt="Category preview"
+                          className="w-12 h-12 object-cover rounded border border-gray-200"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-4 text-sm">
                     <label className="flex items-center">
@@ -239,6 +298,19 @@ export default function ManageCategoriesModal({ isOpen, onClose, onUpdate, tenan
                       <ChevronDown className="w-4 h-4" />
                     </button>
                   </div>
+                  
+                  {category.image && (
+                    <div className="flex-shrink-0">
+                      <img
+                        src={category.image}
+                        alt={category.name}
+                        className="w-12 h-12 object-cover rounded-lg border border-gray-200"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                  )}
                   
                   <div className="flex-1">
                     <h3 className="text-md font-semibold text-gray-800">

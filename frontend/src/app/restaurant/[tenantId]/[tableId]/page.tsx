@@ -13,10 +13,15 @@ import toast from 'react-hot-toast';
 // Default fallback image for items/categories without images
 const DEFAULT_FOOD_IMAGE = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=80';
 
-// Mock banners data (banners are not in backend schema yet)
-const DEFAULT_BANNERS = [
-  { id: '1', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80', title: 'Special Offer' },
-  { id: '2', image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=80', title: 'New Launch' },
+// Default fallback banners if none are configured
+const DEFAULT_BANNERS: Banner[] = [
+  {
+    id: '1',
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80',
+    title: 'Welcome to our restaurant!',
+    position: 0,
+    isActive: true
+  },
 ];
 
 interface Category {
@@ -27,6 +32,15 @@ interface Category {
   position: number;
 }
 
+interface Banner {
+  id: string;
+  title?: string;
+  image: string;
+  link?: string;
+  position: number;
+  isActive: boolean;
+}
+
 export default function RestaurantLandingPage() {
   const params = useParams();
   const router = useRouter();
@@ -35,29 +49,52 @@ export default function RestaurantLandingPage() {
 
   const { tenant, loading: tenantLoading } = useTenant(tenantId);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentBanner, setCurrentBanner] = useState(0);
-  const [banners] = useState(DEFAULT_BANNERS); // Use default banners for now
 
-  // Fetch categories from API
+  // Fetch categories and banners from API
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchData = async () => {
       if (!tenantId) return;
-      
+
       try {
         setLoading(true);
-        const response = await api.get(`/tenants/${tenantId}/menu/categories`);
-        setCategories(response.data || []);
+
+        // Fetch categories
+        const categoriesResponse = await api.get(`/tenants/${tenantId}/menu/categories`, {
+          headers: {
+            'x-tenant-id': tenantId, // Override with URL tenant
+          }
+        });
+        setCategories(categoriesResponse.data || []);
+
+        // Fetch banners
+        try {
+          const bannersResponse = await api.get(`/tenants/${tenantId}/menu/banners`, {
+            headers: {
+              'x-tenant-id': tenantId, // Override with URL tenant
+            }
+          });
+          const activeBanners = bannersResponse.data || [];
+          setBanners(activeBanners.length > 0 ? activeBanners : DEFAULT_BANNERS);
+        } catch (bannerError) {
+          // If banners fail to load, use default banners
+          console.warn('Failed to load banners, using defaults:', bannerError);
+          setBanners(DEFAULT_BANNERS);
+        }
+
       } catch (error) {
-        console.error('Error fetching categories:', error);
-        toast.error('Failed to load menu categories');
+        console.error('Error fetching data:', error);
+        toast.error('Failed to load restaurant data');
+        setBanners(DEFAULT_BANNERS); // Fallback to default banners
       } finally {
         setLoading(false);
       }
     };
 
     if (tenantId && !tenantLoading) {
-      fetchCategories();
+      fetchData();
     }
   }, [tenantId, tenantLoading]);
 
@@ -102,17 +139,17 @@ export default function RestaurantLandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen theme-bg">
       {/* Header - Delivery Address */}
-      <div className="bg-white border-b sticky top-0 z-10">
+      <div className="theme-header-bg theme-border border-b sticky top-0 z-10">
         <div className="px-4 py-3">
           <button className="flex items-center gap-2 text-left w-full">
             <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
             </svg>
             <div className="flex-1">
-              <span className="text-sm font-medium text-gray-900 line-clamp-1">
-                Delivery to - Connaught Place, New Delhi, Delhi 110...
+              <span className="text-sm font-medium theme-text-primary line-clamp-1">
+                {tenant.address ? `Delivery to - ${tenant.address}` : 'Delivery to - Address not set'}
               </span>
             </div>
             <ChevronDown className="w-5 h-5 text-gray-600" />
@@ -120,29 +157,33 @@ export default function RestaurantLandingPage() {
         </div>
 
         {/* Restaurant Name & Delivery Button */}
-        <div className="px-4 py-3 flex items-center justify-between border-t">
+        <div className="px-4 py-3 flex items-center justify-between theme-divider border-t">
           <div>
-            {tenant.logo && (
-              <img src={tenant.logo} alt={tenant.name} className="h-8 mb-1" />
-            )}
-            <h1 className="text-lg font-bold text-gray-900">{tenant.name}</h1>
-            <p className="text-sm text-gray-600">{tenant.subdomain}</p>
+            <div className="flex items-center mb-1">
+              {tenant.logo && (
+                <img
+                  src={tenant.logo}
+                  alt={tenant.name}
+                  className="h-12 w-12 object-contain mr-4"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              )}
+              <h1 className="text-2xl font-bold theme-text-heading">{tenant.name}</h1>
+            </div>
           </div>
-          <button className="px-6 py-2 border-2 border-gray-900 rounded-lg font-medium text-gray-900 hover:bg-gray-50">
-            Delivery
-          </button>
         </div>
       </div>
 
       {/* Banner Carousel */}
-      <div className="relative bg-white">
+      <div className="relative theme-card-bg">
         <div className="relative h-64 overflow-hidden">
           {banners.map((banner, index) => (
             <div
               key={banner.id}
-              className={`absolute inset-0 transition-opacity duration-500 ${
-                index === currentBanner ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`absolute inset-0 transition-opacity duration-500 ${index === currentBanner ? 'opacity-100' : 'opacity-0'
+                }`}
             >
               <img
                 src={banner.image}
@@ -173,11 +214,10 @@ export default function RestaurantLandingPage() {
             <button
               key={index}
               onClick={() => setCurrentBanner(index)}
-              className={`h-2 rounded-full transition-all ${
-                index === currentBanner
-                  ? 'w-8 bg-orange-500'
-                  : 'w-2 bg-gray-300'
-              }`}
+              className={`h-2 rounded-full transition-all ${index === currentBanner
+                ? 'w-8 bg-orange-500'
+                : 'w-2 bg-gray-300'
+                }`}
             />
           ))}
         </div>
@@ -185,14 +225,14 @@ export default function RestaurantLandingPage() {
 
       {/* Main Content */}
       <div className="px-4 py-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">
+        <h2 className="text-2xl font-bold theme-text-heading mb-6">
           What would you like to order?
         </h2>
 
         {/* Empty State */}
         {categories.length === 0 ? (
           <EmptyState
-            type="categories"
+            type="restaurant"
             title="No Categories Yet"
             description="This restaurant hasn't added any menu categories yet."
           />

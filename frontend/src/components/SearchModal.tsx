@@ -65,14 +65,14 @@ export default function SearchModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-50 flex flex-col">
+    <div className="fixed inset-0 theme-card-bg z-50 flex flex-col">
       {/* Header with Search */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3">
+      <div className="theme-header-bg theme-border border-b px-4 py-3 flex items-center gap-3">
         <button
           onClick={onClose}
-          className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+          className="p-2 -ml-2 hover:opacity-80 rounded-full transition-colors flex-shrink-0"
         >
-          <ArrowLeft className="w-6 h-6 text-gray-900" />
+          <ArrowLeft className="w-6 h-6 theme-text-primary" />
         </button>
 
         <div className="flex-1 relative">
@@ -82,14 +82,18 @@ export default function SearchModal({
             placeholder="Search items"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+            className="w-full px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent theme-text-primary theme-bg theme-border border"
+            style={{ 
+              '--tw-ring-color': 'var(--theme-primaryColor)',
+              '--tw-ring-opacity': '0.5'
+            } as React.CSSProperties}
           />
           {searchQuery && (
             <button
               onClick={handleClearSearch}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-200 rounded-full transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:opacity-80 rounded-full transition-colors"
             >
-              <X className="w-5 h-5 text-gray-500" />
+              <X className="w-5 h-5 theme-text-secondary" />
             </button>
           )}
         </div>
@@ -101,8 +105,8 @@ export default function SearchModal({
           // Empty State - Popular Searches
           <div className="px-4 py-6">
             <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-5 h-5 text-gray-900" />
-              <h2 className="text-lg font-bold text-gray-900">Popular searches</h2>
+              <TrendingUp className="w-5 h-5 theme-text-primary" />
+              <h2 className="text-lg font-bold theme-text-heading">Popular searches</h2>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -110,7 +114,8 @@ export default function SearchModal({
                 <button
                   key={search}
                   onClick={() => handlePopularSearchClick(search)}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+                  className="px-4 py-2 hover:opacity-80 theme-text-secondary rounded-lg transition-colors"
+                  style={{ backgroundColor: 'var(--theme-borderColor)' }}
                 >
                   {search}
                 </button>
@@ -120,8 +125,8 @@ export default function SearchModal({
         ) : searchResults.length === 0 ? (
           // No Results
           <div className="px-4 py-12 text-center">
-            <p className="text-gray-500 text-lg">No items found for "{searchQuery}"</p>
-            <p className="text-gray-400 text-sm mt-2">Try searching for something else</p>
+            <p className="theme-text-secondary text-lg">No items found for "{searchQuery}"</p>
+            <p className="theme-text-secondary text-sm mt-2 opacity-70">Try searching for something else</p>
           </div>
         ) : (
           // Search Results
@@ -141,10 +146,14 @@ export default function SearchModal({
       </div>
 
       {/* Bottom Back Button */}
-      <div className="px-4 py-4 border-t border-gray-200 bg-white">
+      <div className="px-4 py-4 theme-border border-t theme-header-bg">
         <button
           onClick={onClose}
-          className="w-full py-4 border-2 border-orange-500 text-orange-500 font-bold text-lg rounded-lg hover:bg-orange-50 transition-colors"
+          className="w-full py-4 border-2 font-bold text-lg rounded-lg hover:opacity-80 transition-colors"
+          style={{ 
+            borderColor: 'var(--theme-primaryColor)',
+            color: 'var(--theme-primaryColor)'
+          }}
         >
           BACK
         </button>

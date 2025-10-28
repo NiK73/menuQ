@@ -21,10 +21,16 @@ class ApiClient {
           config.headers.Authorization = `Bearer ${token}`;
         }
 
-        // Add tenant context
-        const tenantId = this.getTenantId();
-        if (tenantId) {
-          config.headers['x-tenant-id'] = tenantId;
+        // Only add stored tenant context for admin routes (not public routes)
+        // Public routes should explicitly set their tenant context
+        const isAdminRoute = config.url?.includes('/admin') ||
+          (config.headers.Authorization && !config.headers['x-tenant-id']);
+
+        if (isAdminRoute) {
+          const tenantId = this.getTenantId();
+          if (tenantId && !config.headers['x-tenant-id']) {
+            config.headers['x-tenant-id'] = tenantId;
+          }
         }
 
         return config;
@@ -81,6 +87,10 @@ class ApiClient {
 
   public put<T = any>(url: string, data?: any, config?: any) {
     return this.client.put<T>(url, data, config);
+  }
+
+  public patch<T = any>(url: string, data?: any, config?: any) {
+    return this.client.patch<T>(url, data, config);
   }
 
   public delete<T = any>(url: string, config?: any) {

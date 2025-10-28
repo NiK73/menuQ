@@ -21,21 +21,21 @@ export default function SuccessState({
   action,
 }: SuccessStateProps) {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
+    <div className="min-h-screen theme-bg flex items-center justify-center p-6">
+      <div className="max-w-md w-full theme-card-bg rounded-lg shadow-lg p-8 text-center">
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <Check size={32} className="text-green-600" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">{title}</h1>
-        {subtitle && <p className="text-gray-600 mb-4">{subtitle}</p>}
+        <h1 className="text-2xl font-bold theme-text-heading mb-2">{title}</h1>
+        {subtitle && <p className="theme-text-secondary mb-4">{subtitle}</p>}
         {highlightText && (
-          <div className="text-3xl font-bold text-orange-500 mb-6">{highlightText}</div>
+          <div className="text-3xl font-bold mb-6" style={{ color: 'var(--theme-primaryColor)' }}>{highlightText}</div>
         )}
-        {description && <p className="text-sm text-gray-500 mb-6">{description}</p>}
+        {description && <p className="text-sm theme-text-secondary mb-6">{description}</p>}
         {action && (
           <button
             onClick={action.onClick}
-            className="w-full py-4 bg-orange-500 text-white rounded-lg font-semibold hover:bg-orange-600 transition-colors shadow-sm"
+            className="w-full py-4 rounded-lg font-semibold transition-colors shadow-sm theme-button"
           >
             {action.label}
           </button>

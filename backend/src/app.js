@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 
 const routes = require('./routes');
+const sseRoutes = require('./routes/sseRoutes');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
 
 const app = express();
@@ -45,6 +46,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api', routes);
+app.use('/api/sse', sseRoutes);
 
 // Error handling
 app.use(notFoundHandler);

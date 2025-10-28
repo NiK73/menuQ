@@ -2,51 +2,56 @@ const tenantService = require('../services/tenantService');
 const Joi = require('joi');
 
 // Validation schemas
-const createTenantSchema = Joi.object({
-  name: Joi.string().required(),
-  subdomain: Joi.string().required(),
-  email: Joi.string().email().optional(),
-  phone: Joi.string().optional(),
-  address: Joi.string().optional(),
-  description: Joi.string().optional(),
-  logo: Joi.string().uri().optional(),
-  theme: Joi.object().optional(),
+const updateTenantSchema = Joi.object({
+  name: Joi.string().min(1).max(100).optional(),
+  email: Joi.string().email().optional().allow(''),
+  phone: Joi.string().max(20).optional().allow(''),
+  address: Joi.string().max(500).optional().allow(''),
+  description: Joi.string().max(1000).optional().allow(''),
+  logo: Joi.string().uri().optional().allow('')
 });
 
-const updateTenantSchema = Joi.object({
-  name: Joi.string().optional(),
-  subdomain: Joi.string().optional(),
-  logo: Joi.string().uri().allow(null).optional(),
-  theme: Joi.object().optional(),
-  isActive: Joi.boolean().optional(),
+const updateThemeSchema = Joi.object({
+  theme: Joi.object().required()
 });
 
 class TenantController {
   /**
-   * Create a new tenant
+   * Get tenant by ID (public endpoint for restaurant pages)
    */
-  async createTenant(req, res, next) {
+  async getTenantById(req, res, next) {
     try {
-      const { error } = createTenantSchema.validate(req.body);
-      if (error) {
-        return res.status(400).json({ error: error.details[0].message });
+      const tenant = await tenantService.getTenant(req.tenant.id);
+      
+      if (!tenant) {
+        return res.status(404).json({ error: 'Tenant not found' });
       }
 
-      const tenant = await tenantService.createTenant(req.body);
-      res.status(201).json(tenant);
+      // Return only public information
+      const publicTenant = {
+        id: tenant.id,
+        name: tenant.name,
+        subdomain: tenant.subdomain,
+        address: tenant.address,
+        description: tenant.description,
+        logo: tenant.logo,
+        theme: tenant.theme,
+        isActive: tenant.isActive,
+      };
+
+      res.json(publicTenant);
     } catch (error) {
       next(error);
     }
   }
 
   /**
-   * Get tenant by ID
+   * Get tenant settings (admin endpoint)
    */
   async getTenant(req, res, next) {
     try {
-      const { tenantId } = req.params;
-      const tenant = await tenantService.getTenantById(tenantId);
-
+      const tenant = await tenantService.getTenant(req.tenant.id);
+      
       if (!tenant) {
         return res.status(404).json({ error: 'Tenant not found' });
       }
@@ -58,18 +63,7 @@ class TenantController {
   }
 
   /**
-   * Get current tenant (from context)
-   */
-  async getCurrentTenant(req, res, next) {
-    try {
-      res.json(req.tenant);
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  /**
-   * Update tenant
+   * Update tenant settings
    */
   async updateTenant(req, res, next) {
     try {
@@ -86,26 +80,17 @@ class TenantController {
   }
 
   /**
-   * Delete tenant
+   * Update tenant theme
    */
-  async deleteTenant(req, res, next) {
+  async updateTheme(req, res, next) {
     try {
-      const { tenantId } = req.params;
-      await tenantService.deleteTenant(tenantId);
-      res.json({ message: 'Tenant deleted successfully' });
-    } catch (error) {
-      next(error);
-    }
-  }
+      const { error } = updateThemeSchema.validate(req.body);
+      if (error) {
+        return res.status(400).json({ error: error.details[0].message });
+      }
 
-  /**
-   * List all tenants (super admin only)
-   */
-  async listTenants(req, res, next) {
-    try {
-      const { page = 1, limit = 10 } = req.query;
-      const result = await tenantService.listTenants(parseInt(page), parseInt(limit));
-      res.json(result);
+      const tenant = await tenantService.updateTenantTheme(req.tenant.id, req.body.theme);
+      res.json(tenant);
     } catch (error) {
       next(error);
     }
@@ -113,4 +98,3 @@ class TenantController {
 }
 
 module.exports = new TenantController();
-

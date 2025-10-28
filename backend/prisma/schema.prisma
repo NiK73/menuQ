@@ -28,6 +28,7 @@ model Tenant {
   users          User[]
   tables         Table[]
   menuCategories MenuCategory[]
+  banners        Banner[]
   orders         Order[]
   
   @@index([subdomain])
@@ -87,6 +88,7 @@ model MenuCategory {
   tenantId    String
   name        String
   description String?
+  image       String?   // Category image URL
   position    Int       @default(0)
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
@@ -182,5 +184,25 @@ model OrderItem {
   
   @@index([orderId])
   @@map("order_items")
+}
+
+// Banner model - promotional banners for restaurant landing page
+model Banner {
+  id          String   @id @default(uuid())
+  tenantId    String
+  title       String?  // Optional title for the banner
+  image       String   // Banner image URL
+  link        String?  // Optional link when banner is clicked
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@index([tenantId])
+  @@index([tenantId, position])
+  @@map("banners")
 }
 
